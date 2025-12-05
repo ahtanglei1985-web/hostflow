@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>HostFlow · 房源上线管家</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft Yahei", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      height: 95vh;
+      background: radial-gradient(circle at top left, #1f2937, #020617);
+      border-radius: 18px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(148,163,184,0.2);
+    }
+    .app-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(148,163,184,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(16px);
+      background: linear-gradient(90deg, rgba(15,23,42,0.9), rgba(15,23,42,0.6));
+    }
+    .app-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f9fafb;
+    }
+    .app-title span.logo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #4ade80, #16a34a);
+      box-shadow: 0 0 12px rgba(34,197,94,0.8);
+    }
+    .role-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #cbd5f5;
+    }
+    .role-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: .03em;
+      border: 1px solid rgba(148,163,184,0.5);
+    }
+    .role-admin {
+      background: rgba(34,197,94,0.12);
+      border-color: rgba(34,197,94,0.7);
+      color: #bbf7d0;
+    }
+    .role-viewer {
+      background: rgba(148,163,184,0.15);
+      color: #e5e7eb;
+    }
+    .role-info-text {
+      font-size: 12px;
+      color: #9ca3af;
+      max-width: 260px;
+    }
+
+    .app-main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* 左侧 - 房源列表 */
+    .sidebar {
+      width: 260px;
+      border-right: 1px solid rgba(148,163,184,0.25);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #9ca3af;
+      padding: 0 4px;
+    }
+    .btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #f9fafb;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.5);
+      transition: transform .08s ease, box-shadow .08s ease, filter .08s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(37,99,235,0.65);
+      filter: brightness(1.05);
+    }
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 8px rgba(37,99,235,0.4);
+    }
+    .btn-secondary {
+      background: rgba(55,65,81,0.9);
+      box-shadow: none;
+      color: #e5e7eb;
+    }
+    .btn-secondary:hover {
+      background: rgba(75,85,99,0.95);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.7);
+    }
+
+    .property-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+    .property-item {
+      padding: 9px 9px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(75,85,99,0.7);
+      background: radial-gradient(circle at top left, rgba(31,41,55,0.98), rgba(15,23,42,0.95));
+      cursor: pointer;
+      transition: background .12s ease, transform .05s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .property-item:hover {
+      background: radial-gradient(circle at top left, rgba(55,65,81,0.98), rgba(15,23,42,0.96));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.9);
+    }
+    .property-item.active {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.5);
+      background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(8,47,73,0.98));
+    }
+    .property-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+    .property-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .delete-property-btn {
+      border: none;
+      background: rgba(248,113,113,0.1);
+      color: #fecaca;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .12s ease, transform .05s ease;
+    }
+    .delete-property-btn:hover {
+      background: rgba(239,68,68,0.35);
+      transform: translateY(-1px);
+    }
+
+    /* 右侧 - 内容区 */
+    .main-panel {
+      flex: 1;
+      padding: 14px 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .main-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #mainTitle {
+      font-size: 18px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+    #mainSub {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .progress-block {
+      min-width: 190px;
+      text-align: right;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .progress-bar {
+      margin-top: 4px;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30,64,175,0.6);
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-inner {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #4ade80, #a3e635);
+      transition: width .18s ease-out;
+      box-shadow: 0 0 10px rgba(74,222,128,0.8);
+    }
+
+    .content-split {
+      flex: 1;
+      display: flex;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .steps-panel {
+      flex: 2;
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.98), rgba(15,23,42,0.98));
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .steps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .steps-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 2px;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(55,65,81,0.8);
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(15,23,42,0.96));
+      cursor: pointer;
+      transition: background .12s ease, border-color .12s ease, transform .05s ease, box-shadow .12s ease;
+    }
+    .step-row.done {
+      background: linear-gradient(135deg, rgba(22,163,74,0.15), rgba(5,46,22,0.98));
+      border-color: rgba(34,197,94,0.6);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.4);
+    }
+    .step-row.current {
+      background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(15,23,42,0.98));
+      border-color: rgba(59,130,246,0.7);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.5);
+    }
+    .step-row.locked {
+      opacity: .82;
+    }
+    .step-row.readonly {
+      cursor: default;
+    }
+    .step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.5);
+      color: #e5e7eb;
+    }
+    .step-row.done .step-circle {
+      background: radial-gradient(circle, #22c55e, #16a34a);
+      border-color: rgba(187,247,208,0.8);
+      color: #022c22;
+    }
+    .step-row.current .step-circle {
+      background: radial-gradient(circle, #38bdf8, #0ea5e9);
+      border-color: rgba(191,219,254,0.8);
+      color: #0f172a;
+    }
+
+    .step-text-main {
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+    .step-text-sub {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .step-date {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+
+    .step-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(55,65,81,0.9);
+      color: #e5e7eb;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .step-row.done .step-badge {
+      background: rgba(22,163,74,0.3);
+      color: #bbf7d0;
+    }
+    .step-row.current .step-badge {
+      background: rgba(37,99,235,0.3);
+      color: #bfdbfe;
+    }
+
+    .date-btn, .delete-step-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background .12s ease, transform .05s ease;
+      white-space: nowrap;
+    }
+    .date-btn {
+      background: rgba(37,99,235,0.16);
+      color: #bfdbfe;
+      border: 1px solid rgba(59,130,246,0.7);
+    }
+    .date-btn:hover {
+      background: rgba(37,99,235,0.35);
+      transform: translateY(-1px);
+    }
+    .delete-step-btn {
+      background: rgba(248,113,113,0.15);
+      color: #fecaca;
+      border: 1px solid rgba(248,113,113,0.7);
+    }
+    .delete-step-btn:hover {
+      background: rgba(248,113,113,0.35);
+      transform: translateY(-1px);
+    }
+
+    /* 留言区 */
+    .comments-panel {
+      flex: 1.1;
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.98), rgba(15,23,42,0.98));
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .comments-header {
+      font-size: 12px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .comments-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding-right: 4px;
+    }
+    .comment-item {
+      background: rgba(15,23,42,0.96);
+      border-radius: 10px;
+      border: 1px solid rgba(55,65,81,0.8);
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+    .comment-user {
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 2px;
+    }
+    .comment-text {
+      color: #d1d5db;
+    }
+    .comment-time {
+      margin-top: 2px;
+      color: #6b7280;
+      font-size: 10px;
+      text-align: right;
+    }
+    .comment-input-row {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+    }
+    .comment-input-row input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid rgba(75,85,99,0.9);
+      background: rgba(15,23,42,0.98);
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 6px 10px;
+      outline: none;
+    }
+    .comment-input-row input:disabled {
+      opacity: .7;
+    }
+
+    /* 登录遮罩 */
+    .login-mask {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.96), rgba(3,7,18,0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .login-card {
+      width: 320px;
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(148,163,184,0.5);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.75);
+    }
+    .login-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #f9fafb;
+    }
+    .login-sub {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+    .login-label {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #cbd5f5;
+    }
+    #adminPwd {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(75,85,99,0.9);
+      background: rgba(15,23,42,0.98);
+      color: #e5e7eb;
+      outline: none;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .login-btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: rgba(15,23,42,0.96);
+      border-radius: 999px;
+      padding: 6px 14px;
+      border: 1px solid rgba(148,163,184,0.7);
+      font-size: 12px;
+      color: #e5e7eb;
+      opacity: 0;
+      transition: opacity .15s ease, transform .15s ease;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 响应式：窄屏改为上下布局 */
+    @media (max-width: 800px) {
+      .app-shell {
+        height: 100vh;
+      }
+      .app-main {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        max-height: 40%;
+        border-right: none;
+        border-bottom: 1px solid rgba(148,163,184,0.3);
+      }
+      .main-panel {
+        padding: 10px;
+      }
+      .content-split {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-title">
+        <span class="logo-dot"></span>
+        HostFlow · 房源上线管家
+      </div>
+      <div class="role-area">
+        <span id="roleBadge" class="role-badge role-viewer">访客</span>
+        <span id="roleInfo" class="role-info-text">当前身份：访客（只读）</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- 左侧房源列表 -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span>房源列表</span>
+          <button id="addPropertyBtn" class="btn btn-secondary" onclick="addProperty()">＋ 新房源</button>
+        </div>
+        <div id="propertyList" class="property-list"></div>
+      </aside>
+
+      <!-- 右侧主面板 -->
+      <section class="main-panel">
+        <div class="main-header">
+          <div class="main-title-block">
+            <div id="mainTitle">请选择一个房源</div>
+            <div id="mainSub">左侧选择房源后，将展示完整上线流程。</div>
+          </div>
+          <div class="progress-block">
+            <div>整体进度：<span id="progressValue">0%</span></div>
+            <div class="progress-bar">
+              <div id="progressInner" class="progress-inner"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-split">
+          <!-- 步骤区 -->
+          <div class="steps-panel">
+            <div class="steps-header">
+              <span>上线流程 · Step by Step</span>
+              <button id="addStepBtn" class="btn btn-secondary" onclick="addStep()">＋ 新增步骤</button>
+            </div>
+            <div id="stepsList" class="steps-list"></div>
+          </div>
+
+          <!-- 留言区 -->
+          <div class="comments-panel">
+            <div class="comments-header">
+              <span>交接留言 / 备注</span>
+            </div>
+            <div id="commentsList" class="comments-list"></div>
+            <div class="comment-input-row">
+              <input id="commentInput" type="text" placeholder="仅管理员可输入留言，例如：深度清洁已完成，钥匙留在门后。" />
+              <button id="commentBtn" class="btn btn-secondary" onclick="addComment()">发送</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 登录遮罩 -->
+  <div id="loginMask" class="login-mask">
+    <div class="login-card">
+      <div class="login-title">选择身份进入 HostFlow</div>
+      <div class="login-sub">
+        管理员（你妈妈）：可以新增 / 编辑房源与步骤，并填写留言。<br/>
+        访客（房东）：只能查看当前进度。
+      </div>
+      <div class="login-label">管理员密码（默认：0218）</div>
+      <input id="adminPwd" type="password" placeholder="请输入管理员密码" />
+      <div class="login-btn-row">
+        <button class="btn btn-secondary" onclick="enterAsViewer()">以访客身份进入</button>
+        <button class="btn" onclick="enterAsAdmin()">以管理员身份进入</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ADMIN_PASSWORD = "0218";
+
+    let properties = [];
+    let state = {};
+    let currentRole = "viewer";
+    let currentPropertyId = null;
+
+    const DEFAULT_STEPS = [
+      "签订短租合同",
+      "收集房源信息",
+      "组建微信工作群",
+      "协助申请短租牌照",
+      "ZOHO房源信息账户",
+      "Monday房源信息填写",
+      "发送清洁方案",
+      "发送备品清单",
+      "组织上线会议",
+      "上线前的深度清洁",
+      "填写房源设备清单",
+      "拍摄客人入住指南",
+      "拍摄Airbnb照片",
+      "组织价格会议",
+      "填写Monday房东表格",
+      "制作listing",
+      "正式上线",
+      "指定清洁公司",
+      "breezeway设置房源",
+      "房东hospitable下载和使用"
+    ];
+
+    function loadAll() {
+      try {
+        properties = JSON.parse(localStorage.getItem("hostflow_properties")) || [];
+        state = JSON.parse(localStorage.getItem("hostflow_state")) || {};
+      } catch {
+        properties = [];
+        state = {};
+      }
+
+      if (properties.length === 0) {
+        properties = [
+          { id: "201", title: "201 - CityCenter", owner: "王先生" },
+          { id: "302", title: "302 - Sunrise", owner: "李女士" }
+        ];
+      }
+
+      properties.forEach(p => {
+        if (!state[p.id]) {
+          state[p.id] = {
+            steps: [],
+            comments: [
+              { user: "系统", text: "房源流程已建立。", time: new Date().toLocaleString() }
+            ]
+          };
+        }
+      });
+
+      currentPropertyId = properties[0].id;
+    }
+
+    function saveAll() {
+      localStorage.setItem("hostflow_properties", JSON.stringify(properties));
+      localStorage.setItem("hostflow_state", JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function renderRoleInfo() {
+      const roleInfo = document.getElementById("roleInfo");
+      const badge = document.getElementById("roleBadge");
+      const addPropertyBtn = document.getElementById("addPropertyBtn");
+      const addStepBtn = document.getElementById("addStepBtn");
+      const commentInput = document.getElementById("commentInput");
+      const commentBtn = document.getElementById("commentBtn");
+
+      if (currentRole === "admin") {
+        roleInfo.textContent = "当前身份：管理员（可新增房源 / 步骤 / 留言）";
+        badge.textContent = "管理员";
+        badge.className = "role-badge role-admin";
+
+        addPropertyBtn.style.display = "inline-flex";
+        addStepBtn.style.display = "inline-flex";
+        commentInput.disabled = false;
+        commentBtn.disabled = false;
+      } else {
+        roleInfo.textContent = "当前身份：访客（只读）";
+        badge.textContent = "访客（只读）";
+        badge.className = "role-badge role-viewer";
+
+        addPropertyBtn.style.display = "none";
+        addStepBtn.style.display = "none";
+        commentInput.disabled = true;
+        commentBtn.disabled = true;
+      }
+    }
+
+    function renderProperties() {
+      const container = document.getElementById("propertyList");
+      container.innerHTML = "";
+
+      properties.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "property-item" + (p.id === currentPropertyId ? " active" : "");
+
+        div.onclick = () => {
+          currentPropertyId = p.id;
+          renderProperties();
+          renderMain();
+        };
+
+        div.innerHTML = `
+          <div class="property-title">${p.title}</div>
+          <div class="property-sub">
+            <span>房东：${p.owner || "未填写"}</span>
+            ${
+              currentRole === "admin"
+                ? `<button class="delete-property-btn"
+                     onclick="event.stopPropagation(); deleteProperty('${p.id}')">
+                     🗑 删除
+                   </button>`
+                : ""
+            }
+          </div>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    function calcProgress(steps) {
+      if (!steps || steps.length === 0) return 0;
+      const count = steps.filter(s => s.done).length;
+      return Math.round((count / steps.length) * 100);
+    }
+
+    function renderMain() {
+      const p = properties.find(x => x.id === currentPropertyId);
+      if (!p) {
+        document.getElementById("mainTitle").textContent = "请选择一个房源";
+        document.getElementById("mainSub").textContent = "左侧选择房源后，将展示完整上线流程。";
+        document.getElementById("progressValue").textContent = "0%";
+        document.getElementById("progressInner").style.width = "0%";
+        document.getElementById("stepsList").innerHTML = "";
+        document.getElementById("commentsList").innerHTML = "";
+        return;
+      }
+
+      const s = state[currentPropertyId];
+      const steps = s.steps;
+      const progress = calcProgress(steps);
+
+      document.getElementById("mainTitle").textContent = p.title;
+      document.getElementById("mainSub").textContent =
+        `房东：${p.owner || "未填写"} · 当前共 ${steps.length} 个步骤`;
+      document.getElementById("progressValue").textContent = progress + "%";
+      document.getElementById("progressInner").style.width = progress + "%";
+
+      const stepsList = document.getElementById("stepsList");
+      stepsList.innerHTML = "";
+
+      let firstNotDoneIndex = steps.findIndex(s => !s.done);
+      if (firstNotDoneIndex === -1) firstNotDoneIndex = steps.length;
+
+      steps.forEach((step, index) => {
+        const row = document.createElement("div");
+
+        let cls = "step-row";
+        if (step.done) cls += " done";
+        else if (index === firstNotDoneIndex) cls += " current";
+        else cls += " locked";
+        if (currentRole !== "admin") cls += " readonly";
+        row.className = cls;
+
+        row.onclick = () => onStepClick(index);
+
+        const dateText = step.date
+          ? `📅 ${step.date}`
+          : `<span style="color:#6b7280;">未标注日期</span>`;
+
+        row.innerHTML = `
+          <div class="step-circle">
+            ${step.done ? "✓" : (index === firstNotDoneIndex ? "→" : "·")}
+          </div>
+
+          <div>
+            <div class="step-text-main">${index + 1}. ${step.name}</div>
+            <div class="step-text-sub">${
+              step.done ? "已完成" :
+              index === firstNotDoneIndex ? "下一步待处理" :
+              "等待前序步骤完成"
+            }</div>
+            <div class="step-date">${dateText}</div>
+          </div>
+
+          <div class="step-badge">
+            ${
+              step.done ? "完成" :
+              index === firstNotDoneIndex ? "当前步骤" :
+              "锁定"
+            }
+          </div>
+
+          ${
+            currentRole === "admin"
+              ? `<button class="date-btn"
+                   onclick="event.stopPropagation(); markDate(${index})">
+                   📅 标注日期
+                 </button>`
+              : ""
+          }
+
+          ${
+            currentRole === "admin"
+              ? `<button class="delete-step-btn"
+                   onclick="event.stopPropagation(); deleteStep(${index})">
+                   🗑 删除
+                 </button>`
+              : ""
+          }
+        `;
+
+        stepsList.appendChild(row);
+      });
+
+      const commentsList = document.getElementById("commentsList");
+      commentsList.innerHTML = "";
+      s.comments.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "comment-item";
+        div.innerHTML = `
+          <div class="comment-user">${c.user}</div>
+          <div class="comment-text">${c.text}</div>
+          <div class="comment-time">${c.time}</div>
+        `;
+        commentsList.appendChild(div);
+      });
+      commentsList.scrollTop = commentsList.scrollHeight;
+    }
+
+    function onStepClick(index) {
+      if (currentRole !== "admin") {
+        showToast("当前为只读模式，无法勾选步骤。");
+        return;
+      }
+
+      const steps = state[currentPropertyId].steps;
+      if (!steps[index].done && index > 0 && !steps[index - 1].done) {
+        showToast("请先完成上一项任务。");
+        return;
+      }
+
+      steps[index].done = !steps[index].done;
+      saveAll();
+      renderMain();
+    }
+
+    function addStep() {
+      if (currentRole !== "admin") {
+        showToast("只有管理员可以新增步骤。");
+        return;
+      }
+      const p = properties.find(x => x.id === currentPropertyId);
+      if (!p) {
+        showToast("请先选择一个房源。");
+        return;
+      }
+
+      let name = prompt("请输入步骤名称：");
+      if (!name) return;
+      name = name.trim();
+      if (!name) return;
+
+      state[currentPropertyId].steps.push({
+        name,
+        done: false,
+        date: ""
+      });
+
+      saveAll();
+      renderMain();
+      showToast("新步骤已添加。");
+    }
+
+    function deleteStep(index) {
+      if (currentRole !== "admin") {
+        showToast("只有管理员可以删除步骤。");
+        return;
+      }
+      if (!confirm("确定要删除该步骤吗？")) return;
+
+      state[currentPropertyId].steps.splice(index, 1);
+      saveAll();
+      renderMain();
+      showToast("步骤已删除。");
+    }
+
+    function markDate(index) {
+      if (currentRole !== "admin") {
+        showToast("只有管理员可以标注日期。");
+        return;
+      }
+      const step = state[currentPropertyId].steps[index];
+      const old = step.date || "";
+      let d = prompt("请输入日期（格式自定，例如：2025/01/05）", old);
+      if (!d) return;
+
+      step.date = d.trim();
+      saveAll();
+      renderMain();
+      showToast("日期已更新。");
+    }
+
+    function addComment() {
+      if (currentRole !== "admin") {
+        showToast("访客模式无法留言。");
+        return;
+      }
+      const p = properties.find(x => x.id === currentPropertyId);
+      if (!p) {
+        showToast("请先选择一个房源。");
+        return;
+      }
+
+      const input = document.getElementById("commentInput");
+      const txt = input.value.trim();
+      if (!txt) return;
+
+      state[currentPropertyId].comments.push({
+        user: "管理员",
+        text: txt,
+        time: new Date().toLocaleString()
+      });
+
+      input.value = "";
+      saveAll();
+      renderMain();
+    }
+
+    function addProperty() {
+      if (currentRole !== "admin") {
+        showToast("只有管理员可以新增房源。");
+        return;
+      }
+
+      let title = prompt("请输入房源标题（例如：201 - CityCenter）：");
+      if (!title) return;
+      title = title.trim();
+      if (!title) return;
+
+      let owner = prompt("房东姓名（可留空）：");
+      if (owner) owner = owner.trim();
+      const id = Date.now().toString();
+
+      properties.push({ id, title, owner });
+      state[id] = {
+        steps: DEFAULT_STEPS.map(name => ({
+          name,
+          done: false,
+          date: ""
+        })),
+        comments: [
+          {
+            user: "系统",
+            text: "房源已创建，并自动生成 Castle 上线流程 20 步。",
+            time: new Date().toLocaleString()
+          }
+        ]
+      };
+
+      currentPropertyId = id;
+      saveAll();
+      renderProperties();
+      renderMain();
+      showToast("新房源已创建（含 20 步流程）。");
+    }
+
+    function deleteProperty(id) {
+      if (currentRole !== "admin") {
+        showToast("只有管理员可以删除房源。");
+        return;
+      }
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+
+      const ok = confirm(`确定要删除房源【${p.title}】吗？将同时删除其所有步骤与留言！`);
+      if (!ok) return;
+
+      properties = properties.filter(x => x.id !== id);
+      delete state[id];
+
+      if (currentPropertyId === id) {
+        currentPropertyId = properties.length ? properties[0].id : null;
+      }
+
+      saveAll();
+      renderProperties();
+      renderMain();
+      showToast("房源已删除。");
+    }
+
+    function enterAsAdmin() {
+      const pwd = document.getElementById("adminPwd").value.trim();
+      if (pwd !== ADMIN_PASSWORD) {
+        showToast("管理员密码错误。");
+        return;
+      }
+      currentRole = "admin";
+      document.getElementById("loginMask").style.display = "none";
+      renderRoleInfo();
+      renderProperties();
+      renderMain();
+      showToast("已以管理员身份进入。");
+    }
+
+    function enterAsViewer() {
+      currentRole = "viewer";
+      document.getElementById("loginMask").style.display = "none";
+      renderRoleInfo();
+      renderProperties();
+      renderMain();
+      showToast("已以访客身份进入。");
+    }
+
+    // 初始化
+    loadAll();
+    renderRoleInfo();
+    renderProperties();
+    renderMain();
+  </script>
+</body>
+</html>
